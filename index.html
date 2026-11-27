@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Screen Time Reality Check</title>
+  <title>SCREEN TIME CHALLENGE — NO LYING ALLOWED</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
@@ -49,10 +49,11 @@
 
     h1 {
       font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-      font-size: 24px;
+      font-size: 21px;
       font-weight: 800;
       margin-bottom: 18px;
       text-align: center;
+      letter-spacing: 0.02em;
     }
 
     .input-box {
@@ -138,11 +139,15 @@
       padding: 0 2px;
     }
 
-    .handle-group {
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .field-group:last-of-type {
       margin-bottom: 18px;
     }
 
-    .handle-group label {
+    .field-group label {
       display: block;
       font-size: 12px;
       font-weight: 600;
@@ -150,7 +155,7 @@
       margin-bottom: 6px;
     }
 
-    .handle-input {
+    .text-input {
       width: 100%;
       padding: 11px 14px;
       border-radius: 12px;
@@ -161,7 +166,7 @@
       outline: none;
     }
 
-    .handle-input:focus {
+    .text-input:focus {
       border-color: #ffffff;
     }
 
@@ -250,323 +255,4 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
-      z-index: 1000;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-card {
-      background: #14171f;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 22px;
-      max-width: 380px;
-      width: 100%;
-      padding: 22px;
-      text-align: center;
-    }
-
-    .modal-card h3 {
-      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-      font-size: 19px;
-      margin-bottom: 8px;
-    }
-
-    .modal-card p {
-      font-size: 13.5px;
-      color: #9ca3af;
-      line-height: 1.5;
-      margin-bottom: 14px;
-    }
-
-    .modal-steps {
-      text-align: left;
-      background: #1d212c;
-      border-radius: 14px;
-      padding: 13px 15px;
-      font-size: 13px;
-      line-height: 1.6;
-      color: #f3f4f6;
-      margin-bottom: 16px;
-    }
-
-    .modal-close {
-      width: 100%;
-      padding: 11px;
-      border-radius: 12px;
-      background: #ffffff;
-      color: #09090b;
-      font-weight: 700;
-      border: none;
-      cursor: pointer;
-    }
-  </style>
-</head>
-<body>
-
-  <main class="card">
-    <h1>Screen Time Reality Check</h1>
-
-    <div class="input-box">
-      <div class="input-header">
-        <span class="input-label">Daily Screen Time (1–24 hrs)</span>
-        <div class="hours-wrap">
-          <input type="number" id="hoursInput" class="hours-input" min="1" max="24" step="1" value="8" aria-label="Daily screen hours" />
-          <span class="hours-unit">hrs/day</span>
-        </div>
-      </div>
-
-      <input type="range" id="hoursSlider" min="1" max="24" step="1" value="8" aria-label="Daily screen hours slider" />
-
-      <div class="range-ticks">
-        <span>1h</span>
-        <span>6h</span>
-        <span>12h</span>
-        <span>18h</span>
-        <span>24h</span>
-      </div>
-    </div>
-
-    <div class="handle-group">
-      <label for="handleInput">Your @Handle (Optional)</label>
-      <input type="text" id="handleInput" class="handle-input" placeholder="@yourname" maxlength="28" />
-    </div>
-
-    <div class="actions">
-      <button type="button" class="btn btn-instagram" id="shareInstaBtn">Share to Instagram</button>
-      <button type="button" class="btn btn-download" id="downloadBtn">Download PNG</button>
-      <button type="button" class="btn btn-copy-link" id="copyLinkBtn">Copy Shareable Link</button>
-    </div>
-  </main>
-
-  <canvas id="storyCanvas" width="1080" height="1920"></canvas>
-
-  <div class="toast" id="toast">Done!</div>
-
-  <div class="modal-backdrop" id="instaModal">
-    <div class="modal-card">
-      <h3>Story Image Generated</h3>
-      <p>Your image has been downloaded so you can share it to Instagram.</p>
-      <div class="modal-steps">
-        1. Open <strong>Instagram</strong> on your phone.<br>
-        2. Tap <strong>+</strong> &rarr; <strong>Story</strong>.<br>
-        3. Select the downloaded image and post!
-      </div>
-      <button type="button" class="modal-close" id="closeModalBtn">Done</button>
-    </div>
-  </div>
-
-  <script>
-    const canvas = document.getElementById('storyCanvas');
-    const ctx = canvas.getContext('2d');
-
-    const hoursSlider = document.getElementById('hoursSlider');
-    const hoursInput = document.getElementById('hoursInput');
-    const handleInput = document.getElementById('handleInput');
-
-    const shareInstaBtn = document.getElementById('shareInstaBtn');
-    const downloadBtn = document.getElementById('downloadBtn');
-    const copyLinkBtn = document.getElementById('copyLinkBtn');
-    const toast = document.getElementById('toast');
-    const instaModal = document.getElementById('instaModal');
-    const closeModalBtn = document.getElementById('closeModalBtn');
-
-    function showToast(msg) {
-      toast.textContent = msg;
-      toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 2600);
-    }
-
-    function getSanitizedHours() {
-      let hours = parseInt(hoursInput.value, 10);
-      if (isNaN(hours) || hours < 1) hours = 1;
-      if (hours > 24) hours = 24;
-      hoursInput.value = hours;
-      hoursSlider.value = hours;
-      return hours;
-    }
-
-    // Generates the 1080x1920 image only when Download or Share is clicked
-    function generateStoryImage() {
-      const hours = getSanitizedHours();
-      const daysPerYear = Math.round((hours / 24) * 365);
-      const yearsIn100 = Math.round((hours / 24) * 100);
-
-      const W = 1080;
-      const H = 1920;
-
-      // Dark background with subtle top-center ambient glow
-      ctx.fillStyle = '#050608';
-      ctx.fillRect(0, 0, W, H);
-
-      const topGlow = ctx.createRadialGradient(W / 2, 40, 20, W / 2, 40, 560);
-      topGlow.addColorStop(0, 'rgba(130, 175, 110, 0.22)');
-      topGlow.addColorStop(0.55, 'rgba(65, 95, 60, 0.08)');
-      topGlow.addColorStop(1, 'rgba(5, 6, 8, 0)');
-      ctx.fillStyle = topGlow;
-      ctx.fillRect(0, 0, W, 620);
-
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'alphabetic';
-
-      // Top block: "The bad news is that you'll spend [X] days on your phone this year."
-      const topFont = '600 54px Inter, -apple-system, sans-serif';
-      const topLineHeight = 72;
-      const topLines = [
-        {
-          segments: [
-            { text: "The bad news is that you'll spend", color: '#f3f4f6' }
-          ]
-        },
-        {
-          segments: [
-            { text: `${daysPerYear} days`, color: '#a8e68a' },
-            { text: ' on your phone this year.', color: '#f3f4f6' }
-          ]
-        }
-      ];
-
-      let y = 310;
-      ctx.font = topFont;
-      topLines.forEach(line => {
-        const totalWidth = line.segments.reduce((sum, seg) => sum + ctx.measureText(seg.text).width, 0);
-        let cursorX = (W - totalWidth) / 2;
-        line.segments.forEach(seg => {
-          ctx.fillStyle = seg.color;
-          ctx.textAlign = 'left';
-          ctx.fillText(seg.text, cursorX, y);
-          cursorX += ctx.measureText(seg.text).width;
-        });
-        y += topLineHeight;
-      });
-
-      // Second block: "Meaning that you're on track to spend"
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#f3f4f6';
-      ctx.font = '600 54px Inter, -apple-system, sans-serif';
-      y = 565;
-      ctx.fillText("Meaning that you're on track", W / 2, y);
-      y += 72;
-      ctx.fillText('to spend', W / 2, y);
-
-      // Center hero metric: "[Y] years" with soft green-to-cyan gradient
-      const heroText = `${yearsIn100} ${yearsIn100 === 1 ? 'year' : 'years'}`;
-      const heroY = 1145;
-      ctx.font = '800 168px "Plus Jakarta Sans", Inter, -apple-system, sans-serif';
-      const heroWidth = ctx.measureText(heroText).width;
-      const heroGrad = ctx.createLinearGradient(
-        (W - heroWidth) / 2,
-        heroY - 140,
-        (W + heroWidth) / 2,
-        heroY + 20
-      );
-      heroGrad.addColorStop(0, '#a8f07d');
-      heroGrad.addColorStop(0.65, '#9ce8b5');
-      heroGrad.addColorStop(1, '#9cd8f5');
-      ctx.fillStyle = heroGrad;
-      ctx.fillText(heroText, W / 2, heroY);
-
-      // Bottom block: "of your life looking down at your phone. Yep, you read this right."
-      ctx.fillStyle = '#e5e7eb';
-      ctx.font = '600 52px Inter, -apple-system, sans-serif';
-      const bottomY = 1545;
-      ctx.fillText('of your life looking down at your', W / 2, bottomY);
-      ctx.fillText('phone. Yep, you read this right.', W / 2, bottomY + 70);
-
-      // Optional @handle if provided
-      const handle = handleInput.value.trim();
-      if (handle) {
-        const formatted = handle.startsWith('@') ? handle : `@${handle}`;
-        ctx.fillStyle = '#9ca3af';
-        ctx.font = '600 34px Inter, -apple-system, sans-serif';
-        ctx.fillText(formatted, W / 2, 1790);
-      }
-
-      return new Promise(resolve => {
-        canvas.toBlob(blob => {
-          resolve({ blob, dataUrl: canvas.toDataURL('image/png'), hours });
-        }, 'image/png');
-      });
-    }
-
-    function triggerLocalDownload(dataUrl, hours) {
-      const link = document.createElement('a');
-      link.download = `screen-time-${hours}h.png`;
-      link.href = dataUrl;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    }
-
-    downloadBtn.addEventListener('click', async () => {
-      const { dataUrl, hours } = await generateStoryImage();
-      triggerLocalDownload(dataUrl, hours);
-      showToast('Image generated and downloaded!');
-    });
-
-    shareInstaBtn.addEventListener('click', async () => {
-      const { blob, dataUrl, hours } = await generateStoryImage();
-      const file = new File([blob], `screen-time-${hours}h.png`, { type: 'image/png' });
-
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({
-            files: [file],
-            title: 'Screen Time Reality Check',
-            text: `On track to spend ${Math.round((hours / 24) * 100)} years of my life on my phone.`
-          });
-          showToast('Shared!');
-          return;
-        } catch (err) {
-          if (err.name === 'AbortError') return;
-        }
-      }
-
-      triggerLocalDownload(dataUrl, hours);
-      instaModal.classList.add('open');
-    });
-
-    closeModalBtn.addEventListener('click', () => {
-      instaModal.classList.remove('open');
-    });
-
-    instaModal.addEventListener('click', e => {
-      if (e.target === instaModal) instaModal.classList.remove('open');
-    });
-
-    copyLinkBtn.addEventListener('click', async () => {
-      const hours = getSanitizedHours();
-      const shareUrl = new URL(window.location.href);
-      shareUrl.searchParams.set('h', hours);
-
-      try {
-        await navigator.clipboard.writeText(shareUrl.toString());
-        showToast('Shareable link copied!');
-      } catch {
-        showToast('Copy link from your browser address bar.');
-      }
-    });
-
-    hoursSlider.addEventListener('input', () => {
-      hoursInput.value = hoursSlider.value;
-    });
-
-    hoursInput.addEventListener('input', () => {
-      const val = parseInt(hoursInput.value, 10);
-      if (!isNaN(val)) {
-        hoursSlider.value = Math.max(1, Math.min(24, val));
-      }
-    });
-
-    hoursInput.addEventListener('blur', getSanitizedHours);
-
-    const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.has('h')) {
-      const sharedHours = Math.max(1, Math.min(24, parseInt(urlParams.get('h'), 10) || 8));
-      hoursSlider.value = sharedHours;
-      hoursInput.value = sharedHours;
-    }
-  </script>
-</body>
-</html>
+      z-index:
